@@ -1,7 +1,7 @@
 [versions]
-agp = "9.5.2"
+agp = "9.5.3"
 kotlin = "2.4.21"
-ksp = "2.3.13"
+ksp = "2.3.14"
 hilt = "2.60.1"
 apollo = "5.2.0"
 ktlintGradle = "14.2.0"
@@ -18,7 +18,7 @@ hiltNavigationCompose = "1.4.0"
 okhttp = "5.5.1"
 junit = "4.13.2"
 coroutinesTest = "1.11.0"
-mockk = "1.14.12"
+mockk = "1.14.13"
 kotlinxSerialization = "1.13.0"
 
 [libraries]
