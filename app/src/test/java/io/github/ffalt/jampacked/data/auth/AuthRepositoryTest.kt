@@ -4,6 +4,7 @@ import io.github.ffalt.jampacked.data.JamApi
 import io.github.ffalt.jampacked.data.JamSession
 import io.github.ffalt.jampacked.data.UserRoles
 import io.mockk.coEvery
+import io.mockk.every
 import io.mockk.mockk
 import kotlinx.coroutines.test.runTest
 import org.junit.Assert.assertEquals
@@ -189,4 +190,42 @@ class AuthRepositoryTest {
             assertEquals(roles, (repo.state.value as AuthState.LoggedIn).session.roles)
             assertEquals(roles, store.stored?.roles)
         }
+
+    @Test
+    fun `check keeps tokens that were renewed while it was fetching`() =
+        runTest {
+            val old = session.copy(roles = UserRoles(), refreshToken = "refresh-1")
+            val renewed = old.copy(token = "token-2", refreshToken = "refresh-2")
+            store.stored = old
+            every { api.refresh(old.server, "refresh-1") } returns renewed
+            val source =
+                object : CurrentUserSource {
+                    override suspend fun fetch(): CurrentUser {
+                        repo.renewToken("token-1")
+                        return CurrentUser.Known(roles)
+                    }
+                }
+            repo = AuthRepository(api, store, source)
+            repo.load()
+
+            repo.check()
+
+            assertEquals(renewed.copy(roles = roles), store.stored)
+            assertEquals(AuthState.LoggedIn(renewed.copy(roles = roles)), repo.state.value)
+        }
+
+    @Test
+    fun `a logout during a refresh is not undone by its result`() {
+        val old = session.copy(refreshToken = "refresh-1")
+        store.stored = old
+        repo.load()
+        every { api.refresh(any(), any()) } answers {
+            repo.logout()
+            old.copy(token = "token-2", refreshToken = "refresh-2")
+        }
+
+        assertNull(repo.renewToken("token-1"))
+        assertNull(store.stored)
+        assertEquals(AuthState.LoggedOut, repo.state.value)
+    }
 }

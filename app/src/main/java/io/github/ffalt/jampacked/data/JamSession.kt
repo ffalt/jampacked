@@ -16,7 +16,8 @@ data class JamSession(
     val token: String,
     val userId: String,
     val userName: String,
-    val roles: UserRoles = UserRoles()
+    val roles: UserRoles = UserRoles(),
+    val refreshToken: String? = null
 ) {
     val apiPrefix: String get() = "$server$API"
 

@@ -10,6 +10,7 @@ import okhttp3.MediaType.Companion.toMediaType
 import okhttp3.OkHttpClient
 import okhttp3.Request
 import okhttp3.RequestBody.Companion.toRequestBody
+import java.io.IOException
 import javax.inject.Inject
 import javax.inject.Singleton
 
@@ -24,6 +25,7 @@ data class SessionUser(
 data class SessionResponse(
     val version: String,
     val jwt: String? = null,
+    val refreshToken: String? = null,
     val user: SessionUser? = null,
     @SerialName("allowedCookieDomains") val allowedCookieDomains: List<String>? = null
 )
@@ -34,6 +36,11 @@ private data class LoginRequest(
     val username: String,
     val password: String,
     val jwt: Boolean
+)
+
+@Serializable
+private data class RefreshRequest(
+    val refreshToken: String
 )
 
 @Singleton
@@ -50,34 +57,61 @@ class JamApi
             password: String
         ): JamSession =
             withContext(Dispatchers.IO) {
-                val body =
-                    json
-                        .encodeToString(
-                            LoginRequest(JamSession.CLIENT_NAME, username, password, jwt = true)
-                        ).toRequestBody("application/json".toMediaType())
-
-                val request =
-                    Request
-                        .Builder()
-                        .url("$server${JamSession.API}/auth/login")
-                        .post(body)
-                        .build()
-
-                http.newCall(request).execute().use { response ->
+                val body = json.encodeToString(LoginRequest(JamSession.CLIENT_NAME, username, password, jwt = true))
+                http.newCall(authRequest(server, "login", body)).execute().use { response ->
                     val text = response.body.string()
                     if (!response.isSuccessful) {
                         error("Login failed (HTTP ${response.code}): ${text.take(200)}")
                     }
-                    val session = json.decodeFromString<SessionResponse>(text)
-                    val user = session.user ?: error("Invalid server response: no user")
-                    val token = session.jwt ?: error("Invalid server response: no token")
-                    JamSession(
-                        server = server,
-                        token = token,
-                        userId = user.id,
-                        userName = user.name,
-                        roles = user.roles
-                    )
+                    parseSession(server, text)
                 }
             }
+
+        /** Blocking, for OkHttp's authenticator. Null when the server refuses the refresh token. */
+        fun refresh(
+            server: String,
+            refreshToken: String
+        ): JamSession? {
+            val body = json.encodeToString(RefreshRequest(refreshToken))
+            return http.newCall(authRequest(server, "refresh", body)).execute().use { response ->
+                if (response.code == HTTP_UNAUTHORIZED) return null
+                if (!response.isSuccessful) throw IOException("Token refresh failed (HTTP ${response.code})")
+                val text = response.body.string()
+                // OkHttp only survives an IOException here; anything else crashes the app.
+                runCatching { parseSession(server, text) }
+                    .getOrElse { throw IOException("Invalid token refresh response", it) }
+            }
+        }
+
+        private fun authRequest(
+            server: String,
+            action: String,
+            body: String
+        ): Request =
+            Request
+                .Builder()
+                .url("$server${JamSession.API}/auth/$action")
+                .post(body.toRequestBody("application/json".toMediaType()))
+                .build()
+
+        private fun parseSession(
+            server: String,
+            text: String
+        ): JamSession {
+            val session = json.decodeFromString<SessionResponse>(text)
+            val user = session.user ?: error("Invalid server response: no user")
+            val token = session.jwt ?: error("Invalid server response: no token")
+            return JamSession(
+                server = server,
+                token = token,
+                userId = user.id,
+                userName = user.name,
+                roles = user.roles,
+                refreshToken = session.refreshToken
+            )
+        }
+
+        private companion object {
+            const val HTTP_UNAUTHORIZED = 401
+        }
     }

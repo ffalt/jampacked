@@ -8,6 +8,7 @@ import dagger.hilt.InstallIn
 import dagger.hilt.android.qualifiers.ApplicationContext
 import dagger.hilt.components.SingletonComponent
 import io.github.ffalt.jampacked.data.AuthInterceptor
+import io.github.ffalt.jampacked.data.TokenAuthenticator
 import io.github.ffalt.jampacked.data.db.CacheDao
 import io.github.ffalt.jampacked.data.db.JamDatabase
 import io.github.ffalt.jampacked.data.db.PinDao
@@ -47,8 +48,14 @@ object AppModule {
     @Singleton
     fun authedHttpClient(
         @PlainHttp base: OkHttpClient,
-        interceptor: AuthInterceptor
-    ): OkHttpClient = base.newBuilder().addInterceptor(interceptor).build()
+        interceptor: AuthInterceptor,
+        authenticator: TokenAuthenticator
+    ): OkHttpClient =
+        base
+            .newBuilder()
+            .addInterceptor(interceptor)
+            .authenticator(authenticator)
+            .build()
 
     @Provides
     @Singleton

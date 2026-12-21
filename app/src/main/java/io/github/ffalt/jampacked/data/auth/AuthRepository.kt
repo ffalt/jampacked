@@ -5,6 +5,7 @@ import io.github.ffalt.jampacked.data.JamSession
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
+import java.io.IOException
 import javax.inject.Inject
 import javax.inject.Singleton
 
@@ -29,6 +30,7 @@ class AuthRepository
         private val uiState = MutableStateFlow<AuthState>(AuthState.Unknown)
         val state: StateFlow<AuthState> = uiState.asStateFlow()
         val session: JamSession? get() = (uiState.value as? AuthState.LoggedIn)?.session
+        private val refreshLock = Any()
 
         fun load() {
             val stored = store.load()
@@ -41,10 +43,22 @@ class AuthRepository
             password: String
         ): Result<JamSession> =
             runCatching { api.login(server.trimEnd('/'), username, password) }
-                .onSuccess {
-                    store.save(it)
-                    uiState.value = AuthState.LoggedIn(it)
-                }
+                .onSuccess { loggedIn -> update { loggedIn } }
+
+        /**
+         * The token to retry with, or null when there is none. The refresh token
+         * works only once, so concurrent callers wait and share a single refresh.
+         */
+        @Throws(IOException::class)
+        fun renewToken(rejectedToken: String): String? =
+            synchronized(refreshLock) {
+                val current = session ?: return null
+                if (current.token != rejectedToken) return current.token
+                val refreshToken = current.refreshToken ?: return null
+                val renewed = api.refresh(current.server, refreshToken)
+                update { latest -> if (latest?.refreshToken == refreshToken) renewed else latest }
+                session?.token
+            }
 
         suspend fun check(): Result<Unit> {
             val current = session ?: return Result.success(Unit)
@@ -59,10 +73,9 @@ class AuthRepository
                 }
 
                 is CurrentUser.Known -> {
-                    if (result.roles != current.roles) {
-                        val refreshed = current.copy(roles = result.roles)
-                        store.save(refreshed)
-                        uiState.value = AuthState.LoggedIn(refreshed)
+                    // The fetch may have renewed the tokens, so the roles go onto the latest session.
+                    update { latest ->
+                        if (latest?.userId == current.userId) latest.copy(roles = result.roles) else latest
                     }
                     Result.success(Unit)
                 }
@@ -70,7 +83,13 @@ class AuthRepository
         }
 
         fun logout() {
-            store.clear()
-            uiState.value = AuthState.LoggedOut
+            update { null }
+        }
+
+        @Synchronized
+        private fun update(change: (JamSession?) -> JamSession?) {
+            val next = change(session)
+            if (next != null) store.save(next) else store.clear()
+            uiState.value = if (next != null) AuthState.LoggedIn(next) else AuthState.LoggedOut
         }
     }
