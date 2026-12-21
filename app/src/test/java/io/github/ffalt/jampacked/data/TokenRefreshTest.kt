@@ -4,6 +4,7 @@ import io.github.ffalt.jampacked.data.auth.ApolloCurrentUserSource
 import io.github.ffalt.jampacked.data.auth.AuthRepository
 import io.github.ffalt.jampacked.data.auth.AuthState
 import io.github.ffalt.jampacked.data.auth.FakeAuthStore
+import io.github.ffalt.jampacked.data.auth.LastLogin
 import io.github.ffalt.jampacked.di.AppModule
 import kotlinx.coroutines.runBlocking
 import mockwebserver3.Dispatcher
@@ -93,12 +94,16 @@ class TokenRefreshTest {
     }
 
     @Test
-    fun `a refused refresh token logs out`() {
+    fun `a refused refresh token logs out but keeps the server and username`() {
+        val expired = store.stored!!
         refreshResponse = MockResponse(code = 401)
 
         assertEquals(401, get())
         assertEquals(AuthState.LoggedOut, repo.state.value)
         assertNull(store.stored)
+
+        runBlocking { repo.check() }
+        assertEquals(LastLogin(expired.server, "admin"), repo.lastLogin)
     }
 
     @Test

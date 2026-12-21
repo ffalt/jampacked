@@ -30,6 +30,7 @@ class AuthRepository
         private val uiState = MutableStateFlow<AuthState>(AuthState.Unknown)
         val state: StateFlow<AuthState> = uiState.asStateFlow()
         val session: JamSession? get() = (uiState.value as? AuthState.LoggedIn)?.session
+        val lastLogin: LastLogin? get() = store.loadLastLogin()
         private val refreshLock = Any()
 
         fun load() {
@@ -56,7 +57,7 @@ class AuthRepository
                 if (current.token != rejectedToken) return current.token
                 val refreshToken = current.refreshToken ?: return null
                 val renewed = api.refresh(current.server, refreshToken)
-                update { latest -> if (latest?.refreshToken == refreshToken) renewed else latest }
+                update { latest -> if (latest?.refreshToken == refreshToken) renewed ?: latest.expire() else latest }
                 session?.token
             }
 
@@ -64,7 +65,7 @@ class AuthRepository
             val current = session ?: return Result.success(Unit)
             return when (val result = currentUser.fetch()) {
                 is CurrentUser.TokenRejected -> {
-                    logout()
+                    update { latest -> latest?.expire() }
                     Result.success(Unit)
                 }
 
@@ -83,7 +84,15 @@ class AuthRepository
         }
 
         fun logout() {
-            update { null }
+            update {
+                store.saveLastLogin(null)
+                null
+            }
+        }
+
+        private fun JamSession.expire(): JamSession? {
+            store.saveLastLogin(LastLogin(server, userName))
+            return null
         }
 
         @Synchronized

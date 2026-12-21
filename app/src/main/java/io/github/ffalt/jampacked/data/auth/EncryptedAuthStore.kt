@@ -35,8 +35,20 @@ class EncryptedAuthStore
             runCatching { prefs.edit { remove(KEY_SESSION) } }
         }
 
+        override fun loadLastLogin(): LastLogin? =
+            runCatching {
+                prefs.getString(KEY_LAST_LOGIN, null)?.let { json.decodeFromString<LastLogin>(it) }
+            }.getOrNull()
+
+        override fun saveLastLogin(login: LastLogin?) {
+            runCatching {
+                prefs.edit { putString(KEY_LAST_LOGIN, login?.let { json.encodeToString(it) }) }
+            }
+        }
+
         private companion object {
             const val FILE_NAME = "jam_session"
             const val KEY_SESSION = "session"
+            const val KEY_LAST_LOGIN = "last_login"
         }
     }

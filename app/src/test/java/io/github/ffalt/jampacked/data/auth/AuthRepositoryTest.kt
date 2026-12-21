@@ -22,6 +22,7 @@ class FakeCurrentUserSource : CurrentUserSource {
 
 class FakeAuthStore : AuthStore {
     var stored: JamSession? = null
+    var storedLogin: LastLogin? = null
 
     override fun load(): JamSession? = stored
 
@@ -31,6 +32,12 @@ class FakeAuthStore : AuthStore {
 
     override fun clear() {
         stored = null
+    }
+
+    override fun loadLastLogin(): LastLogin? = storedLogin
+
+    override fun saveLastLogin(login: LastLogin?) {
+        storedLogin = login
     }
 }
 
@@ -138,6 +145,29 @@ class AuthRepositoryTest {
             assertEquals(AuthState.LoggedOut, repo.state.value)
             assertNull(store.stored)
         }
+
+    @Test
+    fun `an expired session keeps the server and username for the next login`() =
+        runTest {
+            store.stored = session
+            repo.load()
+            currentUser.next = CurrentUser.TokenRejected
+
+            repo.check()
+
+            assertEquals(LastLogin("http://host:4040", "admin"), repo.lastLogin)
+        }
+
+    @Test
+    fun `logout forgets the server and username of an earlier expired session`() {
+        store.stored = session
+        store.storedLogin = LastLogin("http://host:4040", "admin")
+        repo.load()
+
+        repo.logout()
+
+        assertNull(repo.lastLogin)
+    }
 
     @Test
     fun `check keeps the session when the server accepts the token`() =

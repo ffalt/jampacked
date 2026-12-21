@@ -29,8 +29,13 @@ class LoginViewModel
         private val auth: AuthRepository,
         @ApplicationContext private val context: Context
     ) : ViewModel() {
-        private val uiState = MutableStateFlow(LoginUiState())
+        private val uiState = MutableStateFlow(initialState())
         val state: StateFlow<LoginUiState> = uiState.asStateFlow()
+
+        private fun initialState(): LoginUiState {
+            val last = auth.lastLogin ?: return LoginUiState()
+            return LoginUiState(server = last.server, username = last.userName)
+        }
 
         fun onServer(value: String) {
             uiState.value = uiState.value.copy(server = value)
