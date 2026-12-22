@@ -75,7 +75,7 @@ class TrackListViewModel
                 restoreSort()
                 repository
                     .trackList(route.listType, 0, PAGE_SIZE, sort = sort)
-                    .onSuccess { (items, total) ->
+                    .onSuccess { [items, total] ->
                         uiState.update { it.copy(loading = false, tracks = items, total = total) }
                     }.onFailure { error ->
                         uiState.update {
@@ -96,7 +96,7 @@ class TrackListViewModel
             viewModelScope.launch {
                 repository
                     .trackList(route.listType, loaded.size, PAGE_SIZE, sort = sort)
-                    .onSuccess { (items, total) ->
+                    .onSuccess { [items, total] ->
                         uiState.update {
                             it.copy(
                                 loadingMore = false,

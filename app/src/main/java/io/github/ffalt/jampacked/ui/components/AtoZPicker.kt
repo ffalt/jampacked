@@ -131,11 +131,6 @@ fun AtoZPicker(
     }
 }
 
-/**
- * The strip runs the full height of the list, over the header as well, so whatever the header
- * puts at its trailing edge has to keep this much clear of it.
- */
 val ATOZ_STRIP_WIDTH = 40.dp
-
 private val MIN_LABEL_SLOT = 16.dp
 private const val BUBBLE_HIDE_MS = 700L

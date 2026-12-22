@@ -81,7 +81,7 @@ class GenreViewModel
                     GenreTab.TRACKS -> {
                         folders
                             .trackList(null, 0, PAGE_SIZE, genreId = route.id)
-                            .onSuccess { (items, _) ->
+                            .onSuccess { [items, _] ->
                                 uiState.update {
                                     it.copy(
                                         loading = false,

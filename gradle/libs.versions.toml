@@ -6,12 +6,12 @@ hilt = "2.61"
 apollo = "5.2.0"
 ktlintGradle = "15.0.1"
 coil = "3.7.0"
-composeBom = "2026.11.01"
-androidxCore = "1.19.1"
-androidxActivity = "1.13.0"
+composeBom = "2026.12.00"
+androidxCore = "1.20.0"
+androidxActivity = "1.13.1"
 androidxLifecycle = "2.11.1"
 androidxNavigation = "2.10.2"
-media3 = "1.11.1"
+media3 = "1.11.2"
 room = "2.8.5"
 splashscreen = "1.2.0"
 hiltNavigationCompose = "1.4.0"
@@ -49,6 +49,7 @@ room-compiler = { module = "androidx.room:room-compiler", version.ref = "room" }
 hilt-android = { module = "com.google.dagger:hilt-android", version.ref = "hilt" }
 androidx-hilt-navigation-compose = { module = "androidx.hilt:hilt-navigation-compose", version.ref = "hiltNavigationCompose" }
 hilt-compiler = { module = "com.google.dagger:hilt-android-compiler", version.ref = "hilt" }
+kotlin-metadata-jvm = { module = "org.jetbrains.kotlin:kotlin-metadata-jvm", version.ref = "kotlin" }
 
 apollo-runtime = { module = "com.apollographql.apollo:apollo-runtime", version.ref = "apollo" }
 

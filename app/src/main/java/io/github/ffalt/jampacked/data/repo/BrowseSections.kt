@@ -19,5 +19,5 @@ fun browseSections(
         val title = types.getOrNull(index).orEmpty()
         order.getOrPut(title) { mutableListOf() }.add(album)
     }
-    return order.map { (title, items) -> BrowseSection(title, items) }
+    return order.map { [title, items] -> BrowseSection(title, items) }
 }
