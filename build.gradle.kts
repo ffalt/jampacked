@@ -134,7 +134,7 @@ tasks.register("gitReleaseNotesTask") {
                         selected.forEach { commit ->
                             val scope = commit.scope?.let { "**$it** " }.orEmpty()
                             append(" - $scope${commit.description} ([${commit.hash.take(15)}]")
-                                .append("(https://github.com/ffalt/starfield/commit/${commit.hash}))\n")
+                                .append("(https://github.com/ffalt/jampacked/commit/${commit.hash}))\n")
                         }
                         append('\n')
                     }
@@ -142,7 +142,7 @@ tasks.register("gitReleaseNotesTask") {
             }
         repositoryDirectory.resolve("RELEASE_NOTES.md").writeText(
             sections +
-                "## Full Changelog\n\nhttps://github.com/ffalt/starfield/compare/$previousTag...$releaseVersion\n",
+                "## Full Changelog\n\nhttps://github.com/ffalt/jampacked/compare/$previousTag...$releaseVersion\n",
         )
     }
 }
@@ -215,7 +215,7 @@ tasks.register("gitChangelogTask") {
                         selected.forEach { commit ->
                             val scope = commit.scope?.let { "**$it** " }.orEmpty()
                             append(" - $scope${commit.description} ([${commit.hash.take(15)}]")
-                                .append("(https://github.com/ffalt/starfield/commit/${commit.hash}))\n")
+                                .append("(https://github.com/ffalt/jampacked/commit/${commit.hash}))\n")
                         }
                         append('\n')
                     }
@@ -223,7 +223,7 @@ tasks.register("gitChangelogTask") {
             }
         val tagDate = gitOutput(listOf("git", "log", "-1", "--format=%cs", version)).trim()
         val entry =
-            "## [$version](https://github.com/ffalt/starfield/compare/$previousTag...$version) ($tagDate)\n\n" +
+            "## [$version](https://github.com/ffalt/jampacked/compare/$previousTag...$version) ($tagDate)\n\n" +
                 sections
 
         val changelogFile = repositoryDirectory.resolve("CHANGELOG.md")
