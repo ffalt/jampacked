@@ -1,3 +1,10 @@
+## [v0.0.8](https://github.com/ffalt/jampacked/compare/v0.0.7...v0.0.8) (2026-12-27)
+
+### Features
+
+ - **auth** with an expired session keep the server url and user name ([2d49d975d40c017](https://github.com/ffalt/jampacked/commit/2d49d975d40c01744734da6453a33c3f9f463f7c))
+ - **auth** short-lived JWTs with rotating refresh tokens and sliding sessions ([6d7d859319491b3](https://github.com/ffalt/jampacked/commit/6d7d859319491b3e6e24d673773a2296ebcad7af))
+
 ## [v0.0.7](https://github.com/ffalt/jampacked/compare/v0.0.6...v0.0.7) (2026-11-20)
 
 ### Features
