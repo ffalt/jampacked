@@ -1,3 +1,9 @@
+## [v0.0.9](https://github.com/ffalt/jampacked/compare/v0.0.8...v0.0.9) (2026-12-28)
+
+### Bug Fixes
+
+ - **lists** A-Z direction could not be changed ([f383bce01f436c9](https://github.com/ffalt/jampacked/commit/f383bce01f436c9b9ea42da2954e73133a9f8144))
+
 ## [v0.0.8](https://github.com/ffalt/jampacked/compare/v0.0.7...v0.0.8) (2026-12-27)
 
 ### Features
