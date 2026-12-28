@@ -64,4 +64,27 @@ class BrowseSortTest {
         assertEquals(AlbumOrderFields.name_, order?.first()?.orderBy?.getOrNull())
         assertEquals(false, order?.first()?.orderDesc?.getOrNull())
     }
+
+    @Test
+    fun `reversing keeps the default list, a field or a year range replaces it`() {
+        assertEquals(true, BrowseSort().showsDefaultList)
+        assertEquals(true, BrowseSort(descending = true).showsDefaultList)
+        assertEquals(false, BrowseSort(orderBy = BrowseSort.NAME_FIELD).showsDefaultList)
+        assertEquals(false, BrowseSort(toYear = 1959).showsDefaultList)
+    }
+
+    @Test
+    fun `a descending index reverses the letters and the entries under each`() {
+        val index = listOf(group("A", "Abba", "Air"), group("B", "Beck", "Blur"))
+        assertEquals(index, index.inDirection(descending = false))
+        assertEquals(
+            listOf(group("B", "Blur", "Beck"), group("A", "Air", "Abba")),
+            index.inDirection(descending = true)
+        )
+    }
+
+    private fun group(
+        letter: String,
+        vararg titles: String
+    ): BrowseIndexGroup = BrowseIndexGroup(letter, titles.map { BrowseEntry(id = it, title = it, kind = "artist") })
 }

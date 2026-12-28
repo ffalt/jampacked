@@ -73,7 +73,7 @@ fun TrackListScreen(
                         state.sortKind?.let { sortSubtitle(it, state.sort, trackCount) }
                             ?: listTypeName(state.listType)?.let { stringResource(it) }
                             ?: trackCount,
-                    subtitleIcon = state.sortKind?.let { sortIconName(state.sort) },
+                    subtitleIcon = state.sortKind?.let { sortIconName(it, state.sort) },
                     onSubtitleClick = state.sortKind?.let { { sortSheetOpen = true } },
                     controls = {
                         siblingListType(trackListTypes, state.listType, -1)?.let { previous ->

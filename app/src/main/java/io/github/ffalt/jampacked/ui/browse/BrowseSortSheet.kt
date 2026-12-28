@@ -103,7 +103,7 @@ fun BrowseSortSheet(
                         onChange = { onChange(sort.copy(orderBy = it)) }
                     )
                 )
-                if (sort.orderBy != BrowseSort.DEFAULT_FIELD) {
+                if (hasDirection(kind, sort)) {
                     add(directionGroup(sort.descending) { onChange(sort.copy(descending = it)) })
                 }
                 if (hasYearFilter(kind)) {
@@ -142,15 +142,19 @@ fun sortSubtitle(
         listOfNotNull(
             field,
             BrowseYearRange(sort.fromYear, sort.toYear).label().takeIf { sort.hasYearRange },
-            entryCount.takeIf { sort.isDefault }
+            entryCount.takeIf { sort.showsDefaultList }
         )
     return parts.joinToString(SUBTITLE_SEPARATOR)
 }
 
-fun sortIconName(sort: BrowseSort): String =
+fun sortIconName(
+    kind: BrowseSortKind,
+    sort: BrowseSort
+): String =
     when {
-        sort.orderBy == BrowseSort.DEFAULT_FIELD -> "view-lines"
+        !hasDirection(kind, sort) -> "view-lines"
         sort.descending -> "down-dir"
+        sort.orderBy == BrowseSort.DEFAULT_FIELD -> "view-lines"
         else -> "up-dir"
     }
 

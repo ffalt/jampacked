@@ -10,6 +10,7 @@ import io.github.ffalt.jampacked.data.repo.BrowseEntry
 import io.github.ffalt.jampacked.data.repo.BrowseIndexGroup
 import io.github.ffalt.jampacked.data.repo.BrowsePage
 import io.github.ffalt.jampacked.data.repo.BrowseSort
+import io.github.ffalt.jampacked.data.repo.inDirection
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
@@ -69,13 +70,13 @@ abstract class BrowseListViewModel(
         uiState.update { it.copy(loading = true, error = null) }
         viewModelScope.launch {
             restoreSort()
-            if (hasIndex && sort.isDefault) {
+            if (hasIndex && sort.showsDefaultList) {
                 loadIndex(forceRefresh)
                     .onSuccess { groups ->
                         uiState.update {
                             it.copy(
                                 loading = false,
-                                groups = groups,
+                                groups = groups.inDirection(sort.descending),
                                 items = null,
                                 hasMore = false,
                                 total = groups.sumOf { group -> group.items.size }
@@ -101,7 +102,7 @@ abstract class BrowseListViewModel(
 
     fun setSort(value: BrowseSort) {
         sort = value
-        val toIndex = hasIndex && value.isDefault
+        val toIndex = hasIndex && value.showsDefaultList
         uiState.update {
             it.copy(
                 sort = value,

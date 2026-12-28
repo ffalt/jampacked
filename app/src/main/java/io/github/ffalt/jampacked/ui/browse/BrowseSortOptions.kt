@@ -39,6 +39,11 @@ fun hasYearFilter(kind: BrowseSortKind): Boolean =
         BrowseSortKind.ARTIST, BrowseSortKind.SERIES -> false
     }
 
+fun hasDirection(
+    kind: BrowseSortKind,
+    sort: BrowseSort
+): Boolean = sort.orderBy != BrowseSort.DEFAULT_FIELD || kind != BrowseSortKind.TRACK
+
 fun decades(currentYear: Int): List<Int> {
     val newest = (currentYear / 10) * 10
     return (newest downTo OLDEST_DECADE step 10).toList()

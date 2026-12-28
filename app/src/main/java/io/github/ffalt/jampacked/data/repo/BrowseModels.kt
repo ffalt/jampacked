@@ -23,6 +23,9 @@ data class BrowseIndexGroup(
     val items: List<BrowseEntry> = emptyList()
 )
 
+fun List<BrowseIndexGroup>.inDirection(descending: Boolean): List<BrowseIndexGroup> =
+    if (descending) asReversed().map { it.copy(items = it.items.asReversed()) } else this
+
 @Serializable
 data class BrowsePage(
     val items: List<BrowseEntry> = emptyList(),

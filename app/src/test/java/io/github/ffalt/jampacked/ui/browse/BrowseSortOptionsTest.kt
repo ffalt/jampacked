@@ -1,5 +1,6 @@
 package io.github.ffalt.jampacked.ui.browse
 
+import io.github.ffalt.jampacked.data.repo.BrowseSort
 import io.github.ffalt.jampacked.graphql.type.AlbumOrderFields
 import io.github.ffalt.jampacked.graphql.type.ArtistOrderFields
 import io.github.ffalt.jampacked.graphql.type.DefaultOrderFields
@@ -36,6 +37,20 @@ class BrowseSortOptionsTest {
         assertEquals(BrowseYearRange(2020, 2029), ranges[1])
         assertEquals(BrowseYearRange(null, 1959), ranges.last())
         assertEquals(decades(2026).size + 2, ranges.size)
+    }
+
+    @Test
+    fun `the index can be reversed, the default track order cannot`() {
+        assertEquals(true, hasDirection(BrowseSortKind.ALBUM, BrowseSort()))
+        assertEquals(false, hasDirection(BrowseSortKind.TRACK, BrowseSort(descending = true)))
+        assertEquals(true, hasDirection(BrowseSortKind.TRACK, BrowseSort(orderBy = "title")))
+    }
+
+    @Test
+    fun `a reversed index says so in its icon`() {
+        assertEquals("view-lines", sortIconName(BrowseSortKind.ALBUM, BrowseSort()))
+        assertEquals("down-dir", sortIconName(BrowseSortKind.ALBUM, BrowseSort(descending = true)))
+        assertEquals("view-lines", sortIconName(BrowseSortKind.TRACK, BrowseSort(descending = true)))
     }
 
     private fun assertOffered(

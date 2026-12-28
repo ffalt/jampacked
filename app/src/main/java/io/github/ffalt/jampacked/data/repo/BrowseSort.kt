@@ -23,6 +23,8 @@ data class BrowseSort(
 
     val hasYearRange: Boolean get() = fromYear != null || toYear != null
 
+    val showsDefaultList: Boolean get() = orderBy == DEFAULT_FIELD && !hasYearRange
+
     fun stored(): String = listOf(orderBy, descending, fromYear.orBlank(), toYear.orBlank()).joinToString(SEPARATOR)
 
     companion object {

@@ -66,7 +66,7 @@ fun BrowseListScreen(
                 state.sortKind?.let { sortSubtitle(it, state.sort, entryCount) }
                     ?: listTypeName(state.listType)?.let { stringResource(it) }
                     ?: entryCount,
-            subtitleIcon = state.sortKind?.let { sortIconName(state.sort) },
+            subtitleIcon = state.sortKind?.let { sortIconName(it, state.sort) },
             onSubtitleClick = state.sortKind?.let { { sortSheetOpen = true } },
             controls = {
                 if (previous) GoLeftIcon(onClick = { goTo(-1) })
