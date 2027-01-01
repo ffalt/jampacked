@@ -1,3 +1,13 @@
+## [v0.0.10](https://github.com/ffalt/jampacked/compare/v0.0.9...v0.0.10) (2027-01-01)
+
+### Features
+
+ - **icons** cleanup icons, remove unused, use updated logo ([4d420e6ee03cc75](https://github.com/ffalt/jampacked/commit/4d420e6ee03cc75c06add9c77003bd82f34cff9e))
+
+### Bug Fixes
+
+ - **android** allow http and local network servers ([f8b18dce4a61327](https://github.com/ffalt/jampacked/commit/f8b18dce4a61327384f6c712b60e02936290e56b))
+
 ## [v0.0.9](https://github.com/ffalt/jampacked/compare/v0.0.8...v0.0.9) (2026-12-28)
 
 ### Bug Fixes

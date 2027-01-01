@@ -1,0 +1,2 @@
+ - icons: cleanup icons, remove unused, use updated logo
+ - android: allow http and local network servers
