@@ -419,7 +419,7 @@ tasks.register("gitFdroidChangelogTask") {
         target.writeText(
             commits
                 .joinToString("\n") { commit ->
-                    " - ${commit.scope?.let { "**$it** " }.orEmpty()}${commit.description}"
+                    " - ${commit.scope?.let { "$it: " }.orEmpty()}${commit.description}"
                 }.ifEmpty { fallbackEntry } + "\n",
         )
     }

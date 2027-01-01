@@ -1,1 +1,1 @@
- - **lists** A-Z direction could not be changed
+ - lists: A-Z direction could not be changed

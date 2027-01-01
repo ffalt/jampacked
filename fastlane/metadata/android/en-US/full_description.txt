@@ -20,4 +20,6 @@ Use the system theme, light, dark or true black for OLED screens.
 REQUIREMENTS
 A running JamServe server and an account on it are required. JamPacked connects to your server and does not include or provide music.
 
+Get the server: https://github.com/ffalt/jam
+
 No ads or subscription. Your library stays on your server.
