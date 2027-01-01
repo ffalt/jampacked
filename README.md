@@ -61,4 +61,4 @@ Linting
 ./gradlew ktlintCheck
 ```
 
-You will need the Android SDK and a JDK 17.
+You will need the Android SDK and a JDK 21.

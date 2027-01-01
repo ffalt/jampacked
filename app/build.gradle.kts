@@ -69,6 +69,10 @@ android {
     }
 }
 
+kotlin {
+    jvmToolchain(21)
+}
+
 apollo {
     service("jam") {
         packageName.set("io.github.ffalt.jampacked.graphql")
