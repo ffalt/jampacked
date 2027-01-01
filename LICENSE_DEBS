@@ -1,0 +1,75 @@
+# Third-party licenses
+
+JamPacked itself is released under the [MIT License](LICENSE). That license does
+not cover the third-party material listed here, which stays under its own terms.
+
+## Icons
+
+The drawables in `app/src/main/res/drawable/ic_jam_*.xml` are converted from these
+sets. Each file names its source in its header.
+
+| Source | Files | Copyright | License |
+|---|---|---|---|
+| [Entypo](https://www.entypo.com) | 12 | (C) 2012 Daniel Bruce | SIL OFL |
+| [Font Awesome](https://fortawesome.github.com/Font-Awesome/) | 4 | (C) 2016 Dave Gandy | SIL OFL |
+| [Tabler Icons](https://github.com/tabler/tabler-icons) | 19 | (c) 2020-2026 Paweł Kuna | MIT |
+| [Elusive](https://aristeides.com/) | 9 | (C) 2013 Aristeides Stathopoulos | SIL OFL |
+| [Iconic](https://somerandomdude.com/work/iconic/) | 5 | (C) 2012 P.J. Onori | SIL OFL |
+| [Typicons](https://typicons.com/) | 2 | (c) 2012 Stephen Hutchings | SIL OFL |
+
+## Libraries
+
+### Apache License 2.0
+
+| Library | Artifacts |
+|---|---|
+| AndroidX (Jetpack), including Compose, Lifecycle, Navigation, Room, Media3, Hilt extensions and WorkManager | `androidx.*` |
+| Accompanist Drawable Painter | `com.google.accompanist:accompanist-drawablepainter` |
+| Atomicfu | `org.jetbrains.kotlinx:atomicfu` |
+| Coil | `io.coil-kt.coil3:*` |
+| Compose Multiplatform and its AndroidX ports | `org.jetbrains.compose.*`, `org.jetbrains.androidx.*` |
+| Dagger and Hilt | `com.google.dagger:*` |
+| Guava | `com.google.guava:*` |
+| Jakarta Inject, javax.inject | `jakarta.inject:jakarta.inject-api`, `javax.inject:javax.inject` |
+| JetBrains annotations | `org.jetbrains:annotations` |
+| JSpecify | `org.jspecify:jspecify` |
+| JSR 305 annotations | `com.google.code.findbugs:jsr305` |
+| Kotlin standard library | `org.jetbrains.kotlin:kotlin-stdlib` |
+| kotlinx.coroutines, kotlinx.serialization | `org.jetbrains.kotlinx:*` |
+| OkHttp, Okio | `com.squareup.okhttp3:*`, `com.squareup.okio:*` |
+
+### MIT License
+
+| Library | Artifacts | Copyright |
+|---|---|---|
+| Apollo Kotlin | `com.apollographql.apollo:*` | (c) 2016-2024 Apollo Graph, Inc. (Formerly Meteor Development Group, Inc.) |
+| uuid | `com.benasher44:uuid` | (c) 2019 Ben Asher |
+
+## Build files in this repository
+
+The Gradle wrapper (`gradlew`, `gradlew.bat`, `gradle/wrapper/gradle-wrapper.jar`)
+is (c) 2015 the original authors, Apache License 2.0. It is not part of the app.
+
+## License texts
+
+- Apache License 2.0: https://www.apache.org/licenses/LICENSE-2.0.txt
+- SIL Open Font License 1.1: https://scripts.sil.org/OFL
+- MIT License, which applies with the copyright lines above:
+
+> Permission is hereby granted, free of charge, to any person obtaining a copy
+> of this software and associated documentation files (the "Software"), to deal
+> in the Software without restriction, including without limitation the rights
+> to use, copy, modify, merge, publish, distribute, sublicense, and/or sell
+> copies of the Software, and to permit persons to whom the Software is
+> furnished to do so, subject to the following conditions:
+>
+> The above copyright notice and this permission notice shall be included in all
+> copies or substantial portions of the Software.
+>
+> THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR
+> IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY,
+> FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE
+> AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER
+> LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
+> OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
+> SOFTWARE.

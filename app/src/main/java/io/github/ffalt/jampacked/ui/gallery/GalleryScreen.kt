@@ -89,7 +89,7 @@ fun GalleryScreen(modifier: Modifier = Modifier) {
             ClickIcon("heart-full", onClick = {}, size = JamDimens.iconLarge)
             ClickIcon("star-full", onClick = {}, size = JamDimens.iconLarge)
             ClickIcon("trash", onClick = {}, muted = true, size = JamDimens.iconLarge)
-            ClickIcon("download", onClick = {}, enabled = false, size = JamDimens.iconLarge)
+            ClickIcon("pin", onClick = {}, enabled = false, size = JamDimens.iconLarge)
         }
         ClickLabelIcon("queue", stringResource(R.string.add_to_queue), onClick = {})
 
