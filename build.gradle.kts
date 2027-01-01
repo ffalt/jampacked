@@ -64,6 +64,7 @@ val noUserFacingChanges = "Build or dependencies update: No user-facing changes"
 
 tasks.register("gitReleaseNotesTask") {
     description = "Generate release notes for the current version based on git commits since the previous release tag."
+    val fallbackEntry = " - $noUserFacingChanges"
     val releaseVersion = project.version.toString()
     val repositoryDirectory = rootDir
 
@@ -143,7 +144,7 @@ tasks.register("gitReleaseNotesTask") {
                 }
             }
         repositoryDirectory.resolve("RELEASE_NOTES.md").writeText(
-            sections +
+            sections.ifEmpty { "$fallbackEntry\n\n" } +
                 "## Full Changelog\n\nhttps://github.com/ffalt/jampacked/compare/$previousTag...$releaseVersion\n",
         )
     }
