@@ -16,7 +16,6 @@ jobs:
       - name: Checkout With History
         uses: actions/checkout@v7.0.1
         with:
-          ref: main
           persist-credentials: false
           fetch-depth: 0
 

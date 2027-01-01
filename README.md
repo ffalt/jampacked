@@ -2,7 +2,7 @@
 
 Your own music library, on your phone.
 
-JamPacked is an Android player for [jamserve](https://github.com/ffalt/jamserve).
+JamPacked is an Android player for [jamserve](https://github.com/ffalt/jam).
 Point it at your server and the whole library is there to browse, play and take
 offline. No subscription, no ads, your data, nothing phoning anywhere except your own server.
 
@@ -33,7 +33,7 @@ for OLED screens.
 
 ## What you need
 
-A running [jamserve](https://github.com/ffalt/jamserve) instance and an account
+A running [jamserve](https://github.com/ffalt/jam) instance and an account
 on it. JamPacked is only a client; it does not scan or host music itself.
 
 Android 7.0 or newer.

@@ -8,16 +8,6 @@ plugins {
     alias(libs.plugins.ktlint)
 }
 
-fun calculateAndroidVersionCode(versionName: String): Int {
-    val parts = versionName.replace("v", "").split('.').filter(String::isNotEmpty)
-    val major = parts.getOrNull(0)?.toInt() ?: 0
-    val minor = parts.getOrNull(1)?.toInt() ?: 0
-    val patch = parts.getOrNull(2)?.toInt() ?: 0
-    val build = parts.getOrNull(3)?.toInt() ?: 0
-
-    return (major * 1000 * 1000 * 1000) + (minor * 1000 * 1000) + (patch * 1000) + build
-}
-
 android {
     namespace = "io.github.ffalt.jampacked"
     compileSdk {
@@ -30,7 +20,7 @@ android {
         applicationId = "io.github.ffalt.jampacked"
         minSdk = 24
         targetSdk = 37
-        versionCode = calculateAndroidVersionCode(project.version.toString())
+        versionCode = providers.gradleProperty("versionCode").get().toInt()
         versionName = project.version.toString()
     }
 
@@ -62,6 +52,10 @@ android {
             proguardFiles(getDefaultProguardFile("proguard-android-optimize.txt"), "proguard-rules.pro")
             signingConfig = signingConfigs.getByName("release")
         }
+    }
+
+    dependenciesInfo {
+        includeInApk = false
     }
 
     compileOptions {

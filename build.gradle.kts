@@ -60,6 +60,8 @@ data class ReleaseCommit(
     val hash: String,
 )
 
+val noUserFacingChanges = "Build or dependencies update: No user-facing changes"
+
 tasks.register("gitReleaseNotesTask") {
     description = "Generate release notes for the current version based on git commits since the previous release tag."
     val releaseVersion = project.version.toString()
@@ -149,6 +151,7 @@ tasks.register("gitReleaseNotesTask") {
 
 tasks.register("gitChangelogTask") {
     description = "Generate changelog for the current version based on git commits since the previous release tag."
+    val fallbackEntry = " - $noUserFacingChanges"
     val version = project.version.toString()
     val repositoryDirectory = rootDir
 
@@ -224,7 +227,7 @@ tasks.register("gitChangelogTask") {
         val tagDate = gitOutput(listOf("git", "log", "-1", "--format=%cs", version)).trim()
         val entry =
             "## [$version](https://github.com/ffalt/jampacked/compare/$previousTag...$version) ($tagDate)\n\n" +
-                sections
+                sections.ifEmpty { "$fallbackEntry\n\n" }
 
         val changelogFile = repositoryDirectory.resolve("CHANGELOG.md")
         val existing =
@@ -265,11 +268,17 @@ tasks.register("bumpReleaseVersion") {
         val parts = currentVersion.removePrefix("v").split('.')
         val (major, minor, patch) = (0..2).map { parts.getOrNull(it)?.toIntOrNull() ?: 0 }
         val nextVersion = "v$major.$minor.${patch + 1}"
+        val nextVersionCode = (major * 1000 * 1000 * 1000) + (minor * 1000 * 1000) + ((patch + 1) * 1000)
 
         println("Bumping $currentVersion => $nextVersion")
 
         val propertiesFile = repositoryDirectory.resolve("gradle.properties")
-        propertiesFile.writeText(propertiesFile.readText().replace(currentVersion, nextVersion))
+        propertiesFile.writeText(
+            propertiesFile
+                .readText()
+                .replace(currentVersion, nextVersion)
+                .replace(Regex("versionCode=\\d+"), "versionCode=$nextVersionCode"),
+        )
 
         gitOutput(listOf("git", "add", "gradle.properties"))
         gitOutput(listOf("git", "commit", "-m", "Bump version to $nextVersion"))
@@ -328,7 +337,7 @@ tasks.register("release") {
         val parts = version.removePrefix("v").split('.')
         val (major, minor, patch, build) = (0..3).map { parts.getOrNull(it)?.toIntOrNull() ?: 0 }
         val versionCode = (major * 1000 * 1000 * 1000) + (minor * 1000 * 1000) + (patch * 1000) + build
-        val fdroidRelativePath = "fastlane/metadata/en-US/changelogs/$versionCode.txt"
+        val fdroidRelativePath = "fastlane/metadata/android/en-US/changelogs/$versionCode.txt"
         val fdroidFile = repositoryDirectory.resolve(fdroidRelativePath)
         if (!fdroidFile.exists() || fdroidFile.readText().trim().isEmpty()) {
             throw GradleException(
@@ -347,6 +356,7 @@ tasks.register("release") {
 
 tasks.register("gitFdroidChangelogTask") {
     description = "Generate F-Droid changelog for the current version based on git commits since the previous release tag."
+    val fallbackEntry = " - $noUserFacingChanges"
     val version = project.version.toString()
     val repositoryDirectory = rootDir
 
@@ -404,11 +414,12 @@ tasks.register("gitFdroidChangelogTask") {
                     )
                 }.toList()
 
-        val target = repositoryDirectory.resolve("fastlane/metadata/en-US/changelogs/$versionCode.txt")
+        val target = repositoryDirectory.resolve("fastlane/metadata/android/en-US/changelogs/$versionCode.txt")
         target.writeText(
-            commits.joinToString("\n") { commit ->
-                " - ${commit.scope?.let { "**$it** " }.orEmpty()}${commit.description}"
-            } + "\n",
+            commits
+                .joinToString("\n") { commit ->
+                    " - ${commit.scope?.let { "**$it** " }.orEmpty()}${commit.description}"
+                }.ifEmpty { fallbackEntry } + "\n",
         )
     }
 }
